@@ -1,7 +1,7 @@
 package ru.yourname.mish_kong01visuals.client.mixin;
 
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ru.yourname.mish_kong01visuals.client.ViewModelScreen;
 
-@Mixin(HeldItemRenderer.class)
+HeldItemRenderer.class
 public class ExampleClientMixin {
- @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
+ method = "renderFirstPersonItem", at = @At("HEAD")
  private void onRenderFirstPersonItem(
    AbstractClientPlayerEntity player,
    float tickProgress,
@@ -24,7 +24,7 @@ public class ExampleClientMixin {
    ItemStack item,
    float equipProgress,
    MatrixStack matrices,
-   VertexConsumerProvider vertexConsumers,
+   OrderedRenderCommandQueue queue,
    int light,
    CallbackInfo ci
  ) {
