@@ -1,4 +1,4 @@
-package ru.yourname.mish_kong01visuals.client.mixin.
+package ru.yourname.mish_kong01visuals.client.mixin;
 
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
