@@ -9,6 +9,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.Arm;
+import net.minecraft.util.math.ColorHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -61,10 +62,10 @@ public class ShieldColorMixin {
 
         @Override
         public VertexConsumer color(int argb) {
-            int a = (argb »> 24) & 0xFF;
-            int red = (argb »> 16) & 0xFF;
-            int green = (argb »> 8) & 0xFF;
-            int blue = argb & 0xFF;
+            int a = ColorHelper.getAlpha(argb);
+            int red = ColorHelper.getRed(argb);
+            int green = ColorHelper.getGreen(argb);
+            int blue = ColorHelper.getBlue(argb);
             return color(red, green, blue, a);
         }
 
