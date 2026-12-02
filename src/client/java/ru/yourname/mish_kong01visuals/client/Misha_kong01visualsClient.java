@@ -17,97 +17,54 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class Misha_kong01visualsClient implements ClientModInitializer {
- private static KeyBinding openMenuKey;
- public static final Map<UUID, Long> enemyShieldCooldowns = new ConcurrentHashMap<>();
+    private static KeyBinding openMenuKey;
+    public static final Map<UUID, Long> enemyShieldCooldowns = new ConcurrentHashMap<>();
 
- public static void onEnemyShieldBroken(PlayerEntity target) {
-  // 5 секунд (5000 мс) КД после пробития щита топором
-  enemyShieldCooldowns.put(target.getUuid(), System.currentTimeMillis() + 5000L);
- }
-
- @Override
- public void onInitializeClient() {
-  KeyBinding.Category visualsCategory = KeyBinding.Category.create(Identifier.of("misha_kong01visuals", "visuals"));
-
-  openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-    "Открыть меню визуалов",
-    InputUtil.Type.KEYSYM,
-    GLFW.GLFW_KEY_RIGHT_SHIFT,
-    visualsCategory
-  ));
-
-  ClientTickEvents.END_CLIENT_TICK.register(client -> {
-   while (openMenuKey.wasPressed()) {
-    client.setScreen(new ViewModelScreen());
-   }
-  });
-
-  HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
-   MinecraftClient client = MinecraftClient.getInstance();
-   if (client.player == null || client.world == null || client.options.hudHidden) {
-    return;
-   }
-
-   // 1. Панель FPS
-   String text = "Visuals | FPS: " + client.getCurrentFps();
-   int x = 10;
-   int y = 135;
-   int width = client.textRenderer.getWidth(text) + 12;
-   int height = 16;
-
-   drawContext.fill(x, y, x + width, y + height, 0x90101018);
-   drawContext.fill(x, y, x + width, y + 2, 0xFF7B68EE);
-   drawContext.drawTextWithShadow(client.textRenderer, text, x + 6, y + 4, 0xFFFFFFFF);
-
-   // 2. Щит-статус противников (Красный = сбит, Зелёный = не сбит)
-   if (!ViewModelScreen.shieldStatusEnabled) {
-    return;
-   }
-
-   int currentY = y + 20;
-   long now = System.currentTimeMillis();
-
-   for (PlayerEntity enemy : client.world.getPlayers()) {
-    if (enemy == client.player) {
-     continue;
+    public static void onEnemyShieldBroken(PlayerEntity target) {
+        enemyShieldCooldowns.put(target.getUuid(), System.currentTimeMillis() + 5000L);
     }
 
-    // Проверяем, есть ли у противника щит в руках или активное КД сбития
-    boolean hasShield = enemy.getMainHandStack().isOf(Items.SHIELD) || enemy.getOffHandStack().isOf(Items.SHIELD);
-    Long endTime = enemyShieldCooldowns.get(enemy.getUuid());
-    boolean isBroken = endTime != null && endTime > now;
+    @Override
+    public void onInitializeClient() {
+        KeyBinding.Category visualsCategory = KeyBinding.Category.create(Identifier.of("mish_kong01visuals", "visuals"));
 
-    if (!hasShield && !isBroken) {
-     continue;
+        openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "Открыть меню визуалов",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_RIGHT_SHIFT,
+                visualsCategory
+        ));
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openMenuKey.wasPressed()) {
+                client.setScreen(new ViewModelScreen());
+            }
+        });
+
+        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client.player == null || client.world == null) return;
+
+            // 1. Отрисовка FPS
+            String fpsText = "FPS: " + client.getCurrentFps();
+            drawContext.drawTextWithShadow(client.textRenderer, fpsText, 10, 10, 0xFFFFFFFF);
+
+            // 2. Статус щита ближайшего противника (в радиусе 15 блоков)
+            PlayerEntity target = client.world.getClosestPlayer(client.player, 15.0);
+            if (target != null && (target.getMainHandStack().isOf(Items.SHIELD) || target.getOffHandStack().isOf(Items.SHIELD))) {
+                int x = client.getWindow().getScaledWidth() / 2 + 12;
+                int y = client.getWindow().getScaledHeight() / 2 - 4;
+
+                long cdEnd = enemyShieldCooldowns.getOrDefault(target.getUuid(), 0L);
+                long timeLeft = cdEnd - System.currentTimeMillis();
+
+                if (timeLeft > 0) {
+                    String text = String.format("СБИТ (%.1fs)", timeLeft / 1000.0);
+                    drawContext.drawTextWithShadow(client.textRenderer, text, x, y, 0xFFFF5555);
+                } else {
+                    drawContext.drawTextWithShadow(client.textRenderer, "НЕ СБИТ", x, y, 0xFF55FF55);
+                }
+            }
+        });
     }
-
-    String name = enemy.getName().getString();
-    String statusText;
-    int barColor;
-    int textColor;
-    float progress;
-
-    if (isBroken) {
-     long remaining = endTime - now;
-     float sec = remaining / 1000.0f;
-     progress = remaining / 5000.0f;
-     statusText = String.format("%s | Щит: СБИТ (%.1fс)", name, sec);
-     barColor = 0xFFFF3B3B;  // Ярко-красная полоска
-     textColor = 0xFFFF6B6B; // Красный оттенок текста
-    } else {
-     enemyShieldCooldowns.remove(enemy.getUuid());
-     progress = 1.0f;
-     statusText = name + " | Щит: ГОТОВ";
-     barColor = 0xFF22C55E;  // Ярко-зелёная полоска
-     textColor = 0xFF86EFAC; // Зелёный оттенок текста
-    }
-
-    int eWidth = client.textRenderer.getWidth(statusText) + 12;
-    drawContext.fill(x, currentY, x + eWidth, currentY + height, 0x90101018);
-    drawContext.fill(x, currentY, x + (int) (eWidth * progress), currentY + 2, barColor);
-    drawContext.drawTextWithShadow(client.textRenderer, statusText, x + 6, currentY + 4, textColor);
-    currentY += 20;
-   }
-  });
- }
 }
