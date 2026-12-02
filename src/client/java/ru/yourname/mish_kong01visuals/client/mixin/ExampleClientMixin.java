@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ru.yourname.mish_kong01visuals.client.ViewModelScreen;
 
-HeldItemRenderer.class
+@Mixin(HeldItemRenderer.class)
 public class ExampleClientMixin {
- method = "renderFirstPersonItem", at = @At("HEAD")
+ @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
  private void onRenderFirstPersonItem(
    AbstractClientPlayerEntity player,
    float tickProgress,
