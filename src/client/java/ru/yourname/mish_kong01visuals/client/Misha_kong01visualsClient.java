@@ -1,4 +1,6 @@
-t net.fabricmc.api.ClientModInitializer;
+package ru.yourname.mish_kong01visuals.client;
+
+import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
@@ -23,7 +25,7 @@ public class Misha_kong01visualsClient implements ClientModInitializer {
   enemyShieldCooldowns.put(target.getUuid(), System.currentTimeMillis() + 5000L);
  }
 
- @Overridе
+ @Override
  public void onInitializeClient() {
   KeyBinding.Category visualsCategory = KeyBinding.Category.create(Identifier.of("misha_kong01visuals", "visuals"));
 
