@@ -14,7 +14,7 @@ import ru.yourname.mish_kong01visuals.client.ViewModelScreen;
 
 HeldItemRenderer.class
 public class ExampleClientMixin {
- method = "renderFirstPersonItem", at = [id4526022|@At("HEAD"])
+ method = "renderFirstPersonItem", at = @At("HEAD"])
  private void onRenderFirstPersonItem(
    AbstractClientPlayerEntity player,
    float tickProgress,
