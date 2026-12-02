@@ -60,6 +60,15 @@ public class ShieldColorMixin {
         }
 
         @Override
+        public VertexConsumer color(int argb) {
+            int a = (argb »> 24) & 0xFF;
+            int red = (argb »> 16) & 0xFF;
+            int green = (argb »> 8) & 0xFF;
+            int blue = argb & 0xFF;
+            return color(red, green, blue, a);
+        }
+
+        @Override
         public VertexConsumer texture(float u, float v) {
             return delegate.texture(u, v);
         }
