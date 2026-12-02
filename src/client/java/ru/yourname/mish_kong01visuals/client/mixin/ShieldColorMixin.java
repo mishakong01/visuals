@@ -1,6 +1,5 @@
 package ru.yourname.mish_kong01visuals.client.mixin;
 
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.feature.PlayerHeldItemFeatureRenderer;
@@ -78,6 +77,11 @@ public class ShieldColorMixin {
         @Override
         public VertexConsumer normal(float x, float y, float z) {
             return delegate.normal(x, y, z);
+        }
+
+        @Override
+        public VertexConsumer lineWidth(float width) {
+            return delegate.lineWidth(width);
         }
     }
 }
