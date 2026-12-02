@@ -55,13 +55,13 @@ public class ViewModelScreen extends Screen {
    updateMessage();
   }
 
-  @id86240433 (@Override)
+  @Override
   protected void updateMessage() {
    float val = min + (float) this.value * (max - min);
    setMessage(Text.literal(String.format("%s: %.2f", label, val)));
   }
 
-  @id86240433 (@Override)
+  @Override
   protected void applyValue() {
    float val = min + (float) this.value * (max - min);
    onChange.accept(val);
