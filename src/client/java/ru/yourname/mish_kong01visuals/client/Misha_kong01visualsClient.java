@@ -4,11 +4,14 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Items;
+import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
@@ -41,15 +44,25 @@ public class Misha_kong01visualsClient implements ClientModInitializer {
             }
         });
 
+        // Срабатывает мгновенно, когда вы бьете топором по поднятому щиту врага
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (entity instanceof PlayerEntity target) {
+                if (player.getMainHandStack().isIn(ItemTags.AXES) && target.isBlocking()) {
+                    onEnemyShieldBroken(target);
+                }
+            }
+            return ActionResult.PASS;
+        });
+
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
             MinecraftClient client = MinecraftClient.getInstance();
             if (client.player == null || client.world == null) return;
 
-            // 1. Отрисовка FPS
+            // Отрисовка FPS
             String fpsText = "FPS: " + client.getCurrentFps();
             drawContext.drawTextWithShadow(client.textRenderer, fpsText, 10, 10, 0xFFFFFFFF);
 
-            // 2. Статус щита ближайшего противника (в радиусе 15 блоков)
+            // Статус щита ближайшего противника (в радиусе 15 блоков)
             PlayerEntity target = client.world.getClosestPlayer(client.player, 15.0);
             if (target != null && (target.getMainHandStack().isOf(Items.SHIELD) || target.getOffHandStack().isOf(Items.SHIELD))) {
                 int x = client.getWindow().getScaledWidth() / 2 + 12;
