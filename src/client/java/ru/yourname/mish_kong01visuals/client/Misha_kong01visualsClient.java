@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class Misha_kong01visualsClient implements ClientModInitializer {
@@ -14,11 +15,13 @@ public class Misha_kong01visualsClient implements ClientModInitializer {
 
  @Override
  public void onInitializeClient() {
+  KeyBinding.Category visualsCategory = KeyBinding.Category.create(Identifier.of("misha_kong01visuals", "visuals"));
+
   openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
     "Открыть меню визуалов",
     InputUtil.Type.KEYSYM,
     GLFW.GLFW_KEY_RIGHT_SHIFT,
-    "Visuals"
+    visualsCategory
   ));
 
   ClientTickEvents.END_CLIENT_TICK.register(client -> {
