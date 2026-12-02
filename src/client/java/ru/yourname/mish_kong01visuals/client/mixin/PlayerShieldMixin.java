@@ -8,9 +8,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import ru.yourname.mish_kong01visuals.client.Misha_kong01visualsClient;
 
-PlayerEntity.class
+@Mixin(PlayerEntity.class)
 public class PlayerShieldMixin {
- method = "handleStatus", at = [id4526022|@At("HEAD"])
+@Inject(method = "handleStatus", at = @At("HEAD"))
  private void onHandleStatus(byte status, CallbackInfo ci) {
   // 30 — код события пробития щита (BREAK_SHIELD) в Minecraft
   if (status == 30) {
