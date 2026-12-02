@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 
 public class Misha_kong01visualsClient implements ClientModInitializer {
-(@Override)
+@Override
  public void onInitializeClient() {
   HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
    MinecraftClient client = MinecraftClient.getInstance();
