@@ -3,8 +3,7 @@
  "package": "ru.yourname.mish_kong01visuals.client.mixin",
  "compatibilityLevel": "JAVA_21",
  "client": [
-  "ExampleClientMixin",
-  "PlayerShieldMixin"
+  "ExampleClientMixin"
  ],
  "injectors": {
   "defaultRequire": 1
