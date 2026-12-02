@@ -1,14 +1,12 @@
 {
- "required": true,
- "package": "ru.yourname.mish_kong01visuals.client.mixin",
- "compatibilityLevel": "JAVA_21",
- "client": [
-  "ExampleClientMixin"
- ],
- "injectors": {
-  "defaultRequire": 1
- },
- "overwrites": {
-  "requireAnnotations": true
- }
+  "required": true,
+  "package": "ru.yourname.mish_kong01visuals.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ExampleClientMixin",
+    "PlayerShieldMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
