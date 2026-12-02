@@ -4,8 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "ExampleClientMixin",
-    "PlayerShieldMixin",
-    "ShieldColorMixin"
+    "PlayerShieldMixin"
   ],
   "injectors": {
     "defaultRequire": 1
