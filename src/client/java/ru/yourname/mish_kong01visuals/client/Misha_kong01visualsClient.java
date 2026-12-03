@@ -9,6 +9,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Items;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
@@ -62,10 +63,30 @@ public class Misha_kong01visualsClient implements ClientModInitializer {
 
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
             MinecraftClient client = MinecraftClient.getInstance();
-            if (client.player == null) return;
+            if (client.player == null || client.world == null) return;
 
+            // 1. Показ FPS
             String fpsText = "FPS: " + client.getCurrentFps();
             drawContext.drawTextWithShadow(client.textRenderer, fpsText, 10, 10, 0xFFFFFFFF);
+
+            // 2. Проверка статуса щита (сбит ли у тебя или у противника)
+            boolean isBroken = client.player.getItemCooldownManager().isCoolingDown(Items.SHIELD);
+            for (PlayerEntity p : client.world.getPlayers()) {
+                if (p != client.player) {
+                    long cdEnd = enemyShieldCooldowns.getOrDefault(p.getUuid(), 0L);
+                    if (cdEnd > System.currentTimeMillis()) {
+                        isBroken = true;
+                        break;
+                    }
+                }
+            }
+
+            // 3. Отрисовка надписи под FPS: Зеленый = сбит, Красный = не сбит
+            if (isBroken) {
+                drawContext.drawTextWithShadow(client.textRenderer, "ЩИТ: СБИТ", 10, 22, 0xFF00FF00);
+            } else {
+                drawContext.drawTextWithShadow(client.textRenderer, "ЩИТ: НЕ СБИТ", 10, 22, 0xFFFF0000);
+            }
         });
     }
 }
