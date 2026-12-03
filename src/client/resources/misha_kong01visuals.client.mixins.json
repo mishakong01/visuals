@@ -5,7 +5,6 @@
   "client": [
     "ExampleClientMixin",
     "PlayerShieldMixin",
-    "ShieldColorMixin"
   ],
   "injectors": {
     "defaultRequire": 1
